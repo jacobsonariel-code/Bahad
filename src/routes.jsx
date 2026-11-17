@@ -12,6 +12,7 @@ import Inspections from './screens/Inspections.jsx';
 import Blockers from './screens/Blockers.jsx';
 import Routines from './screens/Routines.jsx';
 import Principles from './screens/Principles.jsx';
+import Backup from './screens/Backup.jsx';
 
 const exact = (path) => (parts) => parts.join('/') === path;
 const withId = (base) => (parts) => parts.length === 2 && parts[0] === base && /^\d+$/.test(parts[1]);
@@ -33,6 +34,7 @@ export const routes = [
   { match: exact('blockers'), component: Blockers, props: q },
   { match: exact('routines'), component: Routines, props: q },
   { match: exact('principles'), component: Principles, props: q },
+  { match: exact('backup'), component: Backup, props: q },
   { match: exact('more'), component: More, props: q },
   { match: exact('settings'), component: Settings, props: q },
 ];

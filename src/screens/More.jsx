@@ -9,6 +9,7 @@ export const MORE_ITEMS = [
   { path: '/discipline', label: 'יומן משמעת', ico: '⚖︎' },
   { path: '/queries', label: 'שאילתות מהירות', ico: '⚡' },
   { path: '/import', label: 'ייבוא מאקסל', ico: '⇪' },
+  { path: '/backup', label: 'גיבוי ושחזור', ico: '💾' },
   { path: '/settings', label: 'הגדרות ואבטחה', ico: '⚙︎' },
 ];
 

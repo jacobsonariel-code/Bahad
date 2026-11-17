@@ -10,6 +10,7 @@ import { Card, Empty, Modal, Screen, copyText, useToast } from '../components/ui
 import { go } from '../router.js';
 import { TaskRow } from './Tasks.jsx';
 import { useTodayExtras, TodayExtras } from './TodayExtras.jsx';
+import { lastBackupAt } from '../lib/backup.js';
 
 export default function Today() {
   const t = today();
@@ -44,6 +45,11 @@ export default function Today() {
         </button>
       </div>
 
+      {cadets.length > 0 && Date.now() - lastBackupAt() > 7 * 864e5 && (
+        <button className="alert warn" style={{ width: '100%', border: 0, textAlign: 'start', cursor: 'pointer' }} onClick={() => go('/backup')}>
+          {lastBackupAt() ? 'עבר יותר משבוע מהגיבוי האחרון.' : 'עוד לא גיבית.'} הנתונים קיימים רק בטלפון — לחץ לגיבוי.
+        </button>
+      )}
       <button className="btn primary block" style={{ marginBottom: 12 }} onClick={openSummary}>📝 סיכום יומי</button>
 
       {tt.overdue.length > 0 && (

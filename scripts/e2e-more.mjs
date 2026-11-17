@@ -165,5 +165,65 @@ export default async function more({ page, step, shot, expectText, PORT, pin }) 
     await shot('12-principles');
   });
 
+  await step('גיבוי מוצפן → מחיקת הכל → שחזור', async () => {
+    await page.goto(url('/'));
+    await expectText('עוד לא גיבית');
+    await page.goto(url('/backup'));
+    await page.getByLabel('סיסמת גיבוי').fill('סוד-גדול-1');
+    await page.getByLabel('סיסמה שוב').fill('סוד-גדול-1');
+    const [dl] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'יצירת גיבוי' }).click()]);
+    const path = `${process.env.E2E_OUT || '.'}/backup.json`;
+    await dl.saveAs(path);
+    const { readFileSync } = await import('node:fs');
+    const raw = readFileSync(path, 'utf8');
+    if (raw.includes('8100100') || raw.includes('נושא רגיש')) throw new Error('הגיבוי לא מוצפן!');
+    // מחיקת כל הנתונים
+    await page.goto(url('/settings'));
+    await page.getByRole('button', { name: 'מחיקת כל הנתונים' }).click();
+    await expectText('בחר קוד כניסה');
+    await pin('1234'); await page.getByRole('button', { name: 'אישור' }).click();
+    await pin('1234'); await page.getByRole('button', { name: 'אישור' }).click();
+    await page.goto(url('/cadets'));
+    await expectText('עוד אין חניכים');
+    // שחזור
+    await page.goto(url('/backup'));
+    await page.locator('input[type=file]').setInputFiles(path);
+    await page.getByLabel('סיסמת הגיבוי').fill('לא-נכון');
+    await page.getByRole('button', { name: 'פענוח' }).click();
+    await expectText('סיסמה שגויה');
+    await page.getByLabel('סיסמת הגיבוי').fill('סוד-גדול-1');
+    await page.getByRole('button', { name: 'פענוח' }).click();
+    await expectText('חניכים: 42');
+    await shot('13-restore');
+    await page.getByRole('button', { name: /שחזור — החלפת/ }).click();
+    await page.waitForEvent('load');
+    await pin('1234');
+    await page.goto(url('/cadets'));
+    await expectText('42 מתוך 42');
+    await page.getByRole('button', { name: 'עם הערות פרט' }).click();
+    await expectText('1 מתוך 42');
+    await page.goto(url('/principles'));
+    await expectText('5. דגש שהוספתי');
+  });
+
+  await step('ייצוא מלא לאקסל', async () => {
+    await page.goto(url('/backup'));
+    const [dl] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'ייצוא לאקסל' }).click()]);
+    if (!/^bahad-export-.*\.xlsx$/.test(dl.suggestedFilename())) throw new Error(dl.suggestedFilename());
+  });
+
+  await step('עבודה אופליין (service worker)', async () => {
+    await page.goto(url('/'));
+    await page.evaluate(() => navigator.serviceWorker.ready);
+    await page.reload();
+    await page.context().setOffline(true);
+    await page.reload();
+    await expectText('הזן קוד');
+    await pin('1234');
+    await page.goto(url('/cadets'));
+    await expectText('42 מתוך 42');
+    await page.context().setOffline(false);
+  });
+
   if (more.next) await more.next({ page, step, shot, expectText, PORT, pin, url, modalSave });
 }
