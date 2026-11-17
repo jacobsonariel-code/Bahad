@@ -1,0 +1,24 @@
+import Cadets from './screens/Cadets.jsx';
+import CadetCard from './screens/CadetCard.jsx';
+import Import from './screens/Import.jsx';
+import Queries from './screens/Queries.jsx';
+import Discipline from './screens/Discipline.jsx';
+import More from './screens/More.jsx';
+import Settings from './screens/Settings.jsx';
+import Today from './screens/Today.jsx';
+
+const exact = (path) => (parts) => parts.join('/') === path;
+const withId = (base) => (parts) => parts.length === 2 && parts[0] === base && /^\d+$/.test(parts[1]);
+const q = (r) => ({ query: r.query });
+const id = (r) => ({ id: Number(r.parts[1]) });
+
+export const routes = [
+  { match: exact(''), component: Today, props: q },
+  { match: exact('cadets'), component: Cadets, props: q },
+  { match: withId('cadets'), component: CadetCard, props: id },
+  { match: exact('import'), component: Import, props: q },
+  { match: exact('queries'), component: Queries, props: q },
+  { match: exact('discipline'), component: Discipline, props: q },
+  { match: exact('more'), component: More, props: q },
+  { match: exact('settings'), component: Settings, props: q },
+];

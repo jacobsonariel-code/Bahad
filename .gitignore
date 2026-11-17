@@ -1,0 +1,16 @@
+node_modules/
+dist/
+dev-dist/
+.vite/
+coverage/
+*.log
+.DS_Store
+
+# קבצי אקסל אמיתיים לא נכנסים ל-git — לעולם
+*.xlsx
+*.xls
+*.xlsm
+*.csv
+# גיבויים מוצפנים
+*.bahad.json
+backup-*.json
