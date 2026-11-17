@@ -1,3 +1,7 @@
+import { useLiveQuery } from 'dexie-react-hooks';
+import { db } from '../db.js';
+import { today } from '../lib/dates.js';
+import { isOverdue } from '../lib/tasks.js';
 import { go } from '../router.js';
 
 const TABS = [
@@ -8,7 +12,12 @@ const TABS = [
   { id: 'more', label: 'עוד', ico: '☰', also: ['settings', 'discipline', 'inspections', 'blockers', 'routines', 'principles', 'backup'] },
 ];
 
-export default function BottomNav({ section, badges = {} }) {
+export default function BottomNav({ section }) {
+  const overdue = useLiveQuery(async () => {
+    const t = today();
+    return (await db.tasks.where('due').below(t).toArray()).filter((x) => isOverdue(x, t)).length;
+  }, []) || 0;
+  const badges = { tasks: overdue };
   return (
     <nav className="bottom-nav" aria-label="ניווט ראשי">
       {TABS.map((t) => {

@@ -6,6 +6,7 @@ import Discipline from './screens/Discipline.jsx';
 import More from './screens/More.jsx';
 import Settings from './screens/Settings.jsx';
 import Today from './screens/Today.jsx';
+import Tasks from './screens/Tasks.jsx';
 
 const exact = (path) => (parts) => parts.join('/') === path;
 const withId = (base) => (parts) => parts.length === 2 && parts[0] === base && /^\d+$/.test(parts[1]);
@@ -19,6 +20,8 @@ export const routes = [
   { match: exact('import'), component: Import, props: q },
   { match: exact('queries'), component: Queries, props: q },
   { match: exact('discipline'), component: Discipline, props: q },
+  { match: exact('tasks'), component: Tasks, props: q },
+  { match: withId('tasks'), component: Tasks, props: (r) => ({ id: Number(r.parts[1]), query: r.query }) },
   { match: exact('more'), component: More, props: q },
   { match: exact('settings'), component: Settings, props: q },
 ];

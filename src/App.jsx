@@ -34,7 +34,7 @@ export default function App() {
   return (
     <ToastProvider>
       <div className="app">
-        {Comp ? <Comp {...match.props(route)} key={route.path} /> : <p className="content">דף לא נמצא</p>}
+        {Comp ? <Comp {...match.props(route)} key={first || ''} /> : <p className="content">דף לא נמצא</p>}
       </div>
       <BottomNav section={first || ''} />
     </ToastProvider>

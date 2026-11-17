@@ -39,6 +39,16 @@ export function Field({ label, children }) {
   );
 }
 
+// קבוצת כפתורים עם כותרת (לא label — כדי שלחיצה לא תופעל פעמיים)
+export function Group({ label, children }) {
+  return (
+    <div className="field" role="group" aria-label={label}>
+      <span>{label}</span>
+      {children}
+    </div>
+  );
+}
+
 export function Empty({ children }) {
   return <p className="muted small" style={{ margin: '4px 0' }}>{children}</p>;
 }
