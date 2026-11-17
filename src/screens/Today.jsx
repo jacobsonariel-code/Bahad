@@ -57,7 +57,7 @@ export default function Today() {
         )}
       </Card>
 
-      <TodayExtras extras={extras} />
+      <TodayExtras extras={extras} t={t} />
 
       <Card title="חסרים ובגימלים היום" count={absent.length + gimel.length}>
         {absent.length + gimel.length === 0 ? <Empty>כולם נוכחים.</Empty> : (

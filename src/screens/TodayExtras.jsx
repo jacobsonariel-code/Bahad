@@ -2,7 +2,11 @@ import { useLiveQuery } from 'dexie-react-hooks';
 import { db } from '../db.js';
 import { addDays, fmtDay } from '../lib/dates.js';
 import { reconfirmDue, unreadyTrainings, statusClass } from '../lib/schedule.js';
-import { Card } from '../components/ui.jsx';
+import { Card, Empty } from '../components/ui.jsx';
+import { DEFECT_CLOSED, sortDefects } from '../lib/inspections.js';
+import { useRoutines } from '../lib/useRoutines.js';
+import { DefectRow } from './Inspections.jsx';
+import { RoutineItem } from './Routines.jsx';
 import { go } from '../router.js';
 
 // חלקים במסך הבית שמגיעים מהלו"ז, הבדיקות והשגרות
@@ -19,8 +23,13 @@ export function useTodayExtras(t) {
   };
 }
 
-export function TodayExtras({ extras }) {
-  const { reconfirm, unready } = extras;
+export function TodayExtras({ extras, t }) {
+  const { reconfirm, unready, defects } = extras;
+  const { items } = useRoutines(t);
+  const daily = items.filter((i) => i.freq === 'daily');
+  const weeklyToday = items.filter((i) => i.freq === 'weekly' && (i.dueToday || i.late));
+  const weeklyLeft = items.filter((i) => i.freq === 'weekly' && !i.done && !i.dueToday && !i.late).length;
+  const openDefects = sortDefects(defects.filter((d) => d.status !== DEFECT_CLOSED), t);
   const markReconfirmed = async (r) => {
     const a = await db.activities.get(r.activity.id);
     a.reqs[r.reqId] = { ...a.reqs[r.reqId], status: 'אושר מחדש', at: Date.now() };
@@ -43,6 +52,17 @@ export function TodayExtras({ extras }) {
           </div>
         </Card>
       )}
+      <Card title="ליקויים פתוחים" count={openDefects.length} actions={<button className="btn small" onClick={() => go('/inspections')}>הכל</button>}>
+        {openDefects.length === 0 ? <Empty>אין ליקויים פתוחים.</Empty> : (
+          <div className="list">{openDefects.slice(0, 5).map((d) => <DefectRow key={d.id} d={d} onOpen={() => go('/inspections')} />)}</div>
+        )}
+        {openDefects.length > 5 && <p className="small muted">ועוד {openDefects.length - 5}…</p>}
+      </Card>
+      <Card title="שגרת היום" count={`${daily.filter((i) => i.done).length}/${daily.length}`} actions={<button className="btn small" onClick={() => go('/routines')}>שגרות</button>}>
+        {daily.map((i) => <RoutineItem key={i.id} item={i} />)}
+        {weeklyToday.map((i) => <RoutineItem key={i.id} item={i} />)}
+        {weeklyLeft > 0 && <p className="small muted" style={{ marginBottom: 0 }}>נשארו {weeklyLeft} סעיפים שבועיים פתוחים.</p>}
+      </Card>
       {unready.length > 0 && (
         <Card title="אימונים לא מוכנים בטיחותית" count={unready.length}>
           <div className="list">

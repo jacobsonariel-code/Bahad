@@ -2,6 +2,10 @@ import { Screen } from '../components/ui.jsx';
 import { go } from '../router.js';
 
 export const MORE_ITEMS = [
+  { path: '/routines', label: 'שגרות', ico: '🔁' },
+  { path: '/inspections', label: 'בדיקות פתע', ico: '🔍' },
+  { path: '/blockers', label: '"מה מפריע"', ico: '⚠︎' },
+  { path: '/principles', label: 'דגשים לתפקיד', ico: '🧭' },
   { path: '/discipline', label: 'יומן משמעת', ico: '⚖︎' },
   { path: '/queries', label: 'שאילתות מהירות', ico: '⚡' },
   { path: '/import', label: 'ייבוא מאקסל', ico: '⇪' },

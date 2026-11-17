@@ -95,5 +95,75 @@ export default async function more({ page, step, shot, expectText, PORT, pin }) 
     await expectText('הסעה: אושר מחדש');
   });
 
+  await step('שגרות: סימון, סימון לפי צוות, עריכת סעיף', async () => {
+    await page.goto(url('/routines'));
+    await expectText('נוכחות בהשכמה');
+    await page.locator('.check').filter({ hasText: 'נוכחות בהשכמה' }).click();
+    await page.locator('.card').filter({ hasText: 'יומי' }).getByText('(1/6)').waitFor();
+    await page.locator('.check').filter({ hasText: 'שיחה עם כל מפקד צוות' }).getByRole('button', { name: 'צוות 1' }).click();
+    await expectText('1/4');
+    await page.getByRole('button', { name: 'עריכת סעיפים' }).click();
+    await page.locator('.modal').getByRole('textbox').last().fill('בדיקת שעון השכמה');
+    await page.locator('.modal').getByRole('button', { name: 'הוספה' }).click();
+    await page.locator('.modal input[aria-label="טקסט הסעיף"]').nth(6).waitFor();
+    await page.getByRole('button', { name: 'סגירה' }).click();
+    await expectText('בדיקת שעון השכמה');
+    await shot('10-routines');
+  });
+
+  await step('בדיקת פתע עם ליקוי → מעקב → סגירה', async () => {
+    await page.goto(url('/inspections'));
+    await page.getByRole('button', { name: 'נשק', exact: true }).click();
+    const item = page.locator('.modal > div').filter({ hasText: 'נשק נקי' }).first();
+    await item.getByRole('button', { name: 'ליקוי' }).click();
+    await page.getByLabel('פירוט ליקוי: נשק נקי').fill('חול במנגנון');
+    await shot('11-inspection');
+    await page.getByRole('button', { name: /שמירת בדיקה \(1 ליקויים\)/ }).click();
+    await expectText('נשק נקי — חול במנגנון');
+    await page.goto(url('/'));
+    await expectText('ליקויים פתוחים');
+    await expectText('נשק נקי — חול במנגנון');
+    // בדיקת פתע אחת השבוע מסומנת אוטומטית בשגרות
+    await page.goto(url('/routines'));
+    await expectText('בוצעו 1 השבוע');
+    await page.goto(url('/inspections'));
+    const row = page.locator('.list-item').filter({ hasText: 'נשק נקי — חול במנגנון' });
+    await row.click();
+    await page.getByRole('button', { name: 'עדיין פתוח' }).click();
+    await page.locator('.modal').waitFor({ state: 'detached' });
+    await row.click();
+    await page.locator('.modal').getByText(/— עדיין פתוח/).waitFor();
+    await page.getByRole('button', { name: 'נבדק — נסגר ✓' }).click();
+    await page.getByText('אין ליקויים כאן.').waitFor();
+  });
+
+  await step('"מה מפריע": הוספה ושינוי סטטוס', async () => {
+    await page.goto(url('/blockers'));
+    await page.getByRole('button', { name: 'הוספת פריט' }).click();
+    await page.getByLabel('מפקד צוות').fill('רון');
+    await page.getByLabel('מה מפריע', { exact: true }).fill('אין מספיק זמן ניקוי נשק בלו"ז');
+    await page.locator('.modal').getByRole('button', { name: 'ממתין להחלטה' }).click();
+    await modalSave();
+    await expectText('אין מספיק זמן ניקוי נשק בלו"ז');
+    await page.goto(url('/'));
+    await page.getByRole('button', { name: /סיכום יומי/ }).click();
+    const v = await page.getByLabel('טקסט הסיכום').inputValue();
+    if (!/מחכה להחלטה\*[\s\S]*אין מספיק זמן ניקוי נשק/.test(v)) throw new Error('"מה מפריע" לא בסיכום');
+    if (!v.includes('ליקוי נסגר: נשק נקי')) throw new Error('ליקוי שנסגר לא בסיכום');
+    await page.getByRole('button', { name: 'סגירה' }).click();
+  });
+
+  await step('דגשים לתפקיד: תצוגה ועריכה', async () => {
+    await page.goto(url('/principles'));
+    await expectText('לא לעקוף את מפקדי הצוותים');
+    await page.getByRole('button', { name: 'עריכה' }).click();
+    const ta = page.getByLabel('טקסט הדגשים');
+    await ta.fill((await ta.inputValue()) + '\n5. דגש שהוספתי');
+    await page.getByRole('button', { name: 'שמירה' }).click();
+    await expectText('5. דגש שהוספתי');
+    await page.locator('.toast').waitFor({ state: 'detached', timeout: 4000 });
+    await shot('12-principles');
+  });
+
   if (more.next) await more.next({ page, step, shot, expectText, PORT, pin, url, modalSave });
 }
