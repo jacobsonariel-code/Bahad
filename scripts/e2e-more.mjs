@@ -57,5 +57,43 @@ export default async function more({ page, step, shot, expectText, PORT, pin }) 
     await page.getByRole('button', { name: 'סגירה' }).click();
   });
 
+  await step('לו"ז: אימון עם דרישות וצ\'קליסט בטיחות', async () => {
+    await page.goto(url('/schedule'));
+    await expectText('שבועיים קדימה');
+    await page.locator('[aria-label^="הוספה ל"]').nth(1).click(); // מחר
+    await page.getByLabel('כותרת').fill('מטווח לילה');
+    const req = (name) => page.locator('.modal [role=group] > div').filter({ hasText: name }).first();
+    await req('הסעה').getByRole('button', { name: 'אושר', exact: true }).click();
+    await req('אוכל').getByRole('button', { name: 'נדרש', exact: true }).click();
+    await page.getByText('זה אימון').click();
+    for (const s of ['אישור', 'תדריך', 'חובש']) await page.locator('.modal .card .check').filter({ hasText: s }).click();
+    await expectText("צ'קליסט בטיחות — חסר 2");
+    await modalSave();
+    await expectText('בטיחות 3/5');
+    await expectText('הסעה: אושר');
+    await shot('08-schedule');
+  });
+
+  await step('מסך הבית: אישורים מחדש ואימון לא מוכן', async () => {
+    await page.goto(url('/'));
+    await expectText('אישורים מחדש (48 שעות)');
+    await expectText('לא הוזמן!');
+    await expectText('אימונים לא מוכנים בטיחותית');
+    await expectText('חסר: פינוי, קשר');
+    await shot('09-today-reconfirm');
+    await page.getByRole('button', { name: 'אושר מחדש' }).click();
+    await page.getByRole('button', { name: 'אושר מחדש' }).waitFor({ state: 'detached' });
+  });
+
+  await step('השלמת בטיחות מסמנת "מוכן"', async () => {
+    await page.getByText('מטווח לילה').last().click();
+    for (const s of ['פינוי', 'קשר']) await page.locator('.modal .card .check').filter({ hasText: s }).click();
+    await expectText("צ'קליסט בטיחות — מוכן ✓");
+    await modalSave();
+    await page.goto(url('/schedule'));
+    await expectText('מוכן ✓');
+    await expectText('הסעה: אושר מחדש');
+  });
+
   if (more.next) await more.next({ page, step, shot, expectText, PORT, pin, url, modalSave });
 }

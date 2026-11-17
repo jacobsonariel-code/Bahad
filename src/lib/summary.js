@@ -37,7 +37,7 @@ export function buildDailySummary(d, iso) {
   for (const t of dueToday) open.push(bullet(`להיום: ${t.title}${t.owner ? ` — ${t.owner}` : ''}`));
   const openDefects = (d.defects || []).filter((x) => x.status !== 'נסגר');
   if (openDefects.length) open.push(bullet(`ליקויים פתוחים: ${openDefects.length}${openDefects.some((x) => x.recheckDate && x.recheckDate <= iso) ? ` (${openDefects.filter((x) => x.recheckDate && x.recheckDate <= iso).length} לבדיקה חוזרת)` : ''}`));
-  for (const r of d.reconfirm || []) open.push(bullet(`אישור מחדש: ${r.req} ל${r.activity.title} (${fmtDay(r.activity.date)})`));
+  for (const r of d.reconfirm || []) open.push(bullet(`${r.urgent ? 'לא הוזמן' : 'אישור מחדש'}: ${r.req} ל${r.activity.title} (${fmtDay(r.activity.date)})`));
   for (const a of d.unreadyTrainings || []) open.push(bullet(`בטיחות לא סגורה: ${a.title} (${fmtDay(a.date)}) — חסר ${a.missing.join(', ')}`));
   const openBlockers = (d.blockers || []).filter((x) => x.status !== 'טופל');
   for (const b of openBlockers.filter((x) => x.status !== 'ממתין להחלטה')) open.push(bullet(`מה מפריע${teamSfx(b.team)}: ${b.text} [${b.status}]`));
